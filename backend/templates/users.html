@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="panel-grid products-layout">
+    <article class="card">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Acesso</p>
+          <h3>{% if edit_user %}Editar usuario{% else %}Novo usuario{% endif %}</h3>
+        </div>
+      </div>
+      <form class="form" method="post">
+        <input type="hidden" name="user_id" value="{{ edit_user.id if edit_user else '' }}">
+        <label class="field">
+          <span>Nome</span>
+          <input type="text" name="name" value="{{ edit_user.name if edit_user else '' }}" required>
+        </label>
+        <label class="field">
+          <span>Login</span>
+          <input type="text" name="username" value="{{ edit_user.username if edit_user else '' }}" required>
+        </label>
+        <label class="field">
+          <span>Perfil</span>
+          <select name="role">
+            <option value="admin" {% if edit_user and edit_user.role == 'admin' %}selected{% endif %}>Admin</option>
+            <option value="manager" {% if edit_user and edit_user.role == 'manager' %}selected{% endif %}>Gerente</option>
+            <option value="seller" {% if edit_user and edit_user.role == 'seller' %}selected{% endif %}>Vendedor</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Senha {% if edit_user %}(opcional para manter){% endif %}</span>
+          <input type="password" name="password">
+        </label>
+        <label class="check-field">
+          <input type="checkbox" name="active" {% if not edit_user or edit_user.active %}checked{% endif %}>
+          <span>Usuario ativo</span>
+        </label>
+        <div class="form-actions">
+          <button class="button primary" type="submit">Salvar usuario</button>
+          {% if edit_user %}
+            <a class="button secondary" href="{{ url_for('admin.users') }}">Cancelar</a>
+          {% endif %}
+        </div>
+      </form>
+    </article>
+
+    <article class="card">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Perfis</p>
+          <h3>{{ users|length }} usuarios</h3>
+        </div>
+      </div>
+      <div class="table-wrap tall">
+        <table>
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>Login</th>
+              <th>Perfil</th>
+              <th>Status</th>
+              <th>Vendas</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for user in users %}
+              <tr>
+                <td>{{ user.name }}</td>
+                <td>{{ user.username }}</td>
+                <td>{{ user.role }}</td>
+                <td>{{ "Ativo" if user.active else "Inativo" }}</td>
+                <td>{{ user.sales_count }}</td>
+                <td><a class="table-link" href="{{ url_for('admin.users', edit=user.id) }}">Editar</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </section>
+
+  <section class="panel-grid finance-layout">
+    <article class="card">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Migracao</p>
+          <h3>Importar backup do HTML antigo</h3>
+        </div>
+      </div>
+      <form class="form" method="post" action="{{ url_for('admin.import_legacy') }}" enctype="multipart/form-data" data-confirm="Importar backup legado vai substituir produtos, clientes, vendas e estoque atuais. Continuar?">
+        <label class="field">
+          <span>Arquivo JSON exportado do sistema anterior</span>
+          <input type="file" name="backup_file" accept="application/json,.json" required>
+        </label>
+        <button class="button primary" type="submit">Importar backup legado</button>
+      </form>
+    </article>
+
+    <article class="card">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Backup NEX</p>
+          <h3>Importar catalogo e estoque do ZIP</h3>
+        </div>
+      </div>
+      <form class="form" method="post" action="{{ url_for('admin.import_nex') }}" enctype="multipart/form-data" data-confirm="Importar o ZIP NEX vai atualizar produtos e saldos atuais pelo SKU. Continuar?">
+        <label class="field">
+          <span>Arquivo ZIP do NEX</span>
+          <input type="file" name="nex_file" accept=".zip,application/zip" required>
+        </label>
+        <p>Esta importacao mescla o catalogo e ajusta os saldos em estoque. Ela nao sobrescreve vendas, financeiro ou usuarios.</p>
+        <button class="button primary" type="submit">Importar ZIP NEX</button>
+      </form>
+    </article>
+
+    <article class="card">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Seguranca</p>
+          <h3>Exportar backup atual</h3>
+        </div>
+      </div>
+      <p>Use este backup para copiar toda a base atual para outro ambiente ou manter uma salvaguarda do banco.</p>
+      <a class="button primary" href="{{ url_for('admin.export_data') }}">Baixar backup modular</a>
+    </article>
+  </section>
+{% endblock %}

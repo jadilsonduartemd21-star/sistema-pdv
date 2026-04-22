@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="toolbar card">
+    <form class="filters-grid" method="get">
+      <label class="field">
+        <span>Periodo</span>
+        <select name="period">
+          <option value="today" {% if filters.period == 'today' %}selected{% endif %}>Hoje</option>
+          <option value="week" {% if filters.period == 'week' %}selected{% endif %}>Semana</option>
+          <option value="month" {% if filters.period == 'month' %}selected{% endif %}>Mes</option>
+          <option value="all" {% if filters.period == 'all' %}selected{% endif %}>Total</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Data inicial</span>
+        <input type="date" name="start_date" value="{{ filters.start_date }}">
+      </label>
+      <label class="field">
+        <span>Data final</span>
+        <input type="date" name="end_date" value="{{ filters.end_date }}">
+      </label>
+      <button class="button primary" type="submit">Atualizar</button>
+    </form>
+  </section>
+
+  <section class="stats-grid">
+    <article class="stat-card">
+      <p class="muted-label">Faturamento</p>
+      <h3>{{ summary.revenue|money }}</h3>
+      <p>{{ summary.sales_count }} vendas no filtro</p>
+    </article>
+    <article class="stat-card">
+      <p class="muted-label">Lucro bruto</p>
+      <h3>{{ summary.profit|money }}</h3>
+      <p>Custo acumulado: {{ summary.cost|money }}</p>
+    </article>
+    <article class="stat-card">
+      <p class="muted-label">Entrada de caixa</p>
+      <h3>{{ summary.cash_in|money }}</h3>
+      <p>Vendas pagas + recebimentos</p>
+    </article>
+    <article class="stat-card">
+      <p class="muted-label">Saidas</p>
+      <h3>{{ summary.expenses|money }}</h3>
+      <p>Debitos pendentes: {{ summary.pending_debts|money }}</p>
+    </article>
+    <article class="stat-card">
+      <p class="muted-label">Estoque a custo</p>
+      <h3>{{ summary.stock_cost|money }}</h3>
+      <p>Potencial a venda: {{ summary.stock_retail|money }}</p>
+    </article>
+  </section>
+
+  <section class="panel-grid">
+    <article class="card">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Lucro por colecao</p>
+          <h3>Performance consolidada</h3>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Colecao</th>
+              <th>Qtd</th>
+              <th>Receita</th>
+              <th>Lucro</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in collection_rows %}
+              <tr>
+                <td>{{ row.collection_name or "Sem colecao" }}</td>
+                <td>{{ row.quantity }}</td>
+                <td>{{ row.revenue|money }}</td>
+                <td>{{ row.profit|money }}</td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="4" class="empty-state">Nenhuma venda registrada no periodo.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Alertas</p>
+          <h3>Estoque baixo</h3>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Produto</th>
+              <th>SKU</th>
+              <th>Saldo</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for product in low_stock %}
+              <tr>
+                <td>{{ product.name }} {{ product.size }}</td>
+                <td>{{ product.sku }}</td>
+                <td>{{ product.stock_quantity }}</td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="3" class="empty-state">Nenhum alerta de estoque baixo.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </section>
+
+  <section class="card">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Ultimas vendas</p>
+        <h3>Lucro por venda</h3>
+      </div>
+    </div>
+    <div class="sales-feed">
+      {% for sale in recent_sales %}
+        <article class="sale-item">
+          <div>
+            <h4>{{ sale.code }}</h4>
+            <p>{{ sale.customer_name or "Sem cliente" }} - {{ sale.sale_date|datetime_br }}</p>
+            <p>{{ sale.payment_method }}</p>
+          </div>
+          <div class="sale-numbers">
+            <strong>{{ sale.total_cents|money }}</strong>
+            <span>Lucro {{ sale.profit_cents|money }}</span>
+          </div>
+        </article>
+      {% else %}
+        <p class="empty-state">As vendas aparecem aqui assim que o caixa for usado.</p>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

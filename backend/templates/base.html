@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title or app_title }} - {{ app_title }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+  {% if current_user %}
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <p class="brand-kicker">RELAXE</p>
+          <h1>PDV Modular</h1>
+          <p class="brand-meta">Backend + SQLite + auditoria</p>
+        </div>
+
+        <nav class="nav">
+          <a class="nav-link {% if request.endpoint == 'pages.dashboard' %}active{% endif %}" href="{{ url_for('pages.dashboard') }}">Painel</a>
+          <a class="nav-link {% if request.endpoint == 'pages.sales' %}active{% endif %}" href="{{ url_for('pages.sales') }}">PDV</a>
+          <a class="nav-link {% if request.endpoint == 'pages.products' %}active{% endif %}" href="{{ url_for('pages.products') }}">Produtos</a>
+          <a class="nav-link {% if request.endpoint == 'pages.customers' %}active{% endif %}" href="{{ url_for('pages.customers') }}">Clientes</a>
+          {% if can('inventory') %}
+            <a class="nav-link {% if request.endpoint == 'pages.inventory' %}active{% endif %}" href="{{ url_for('pages.inventory') }}">Estoque</a>
+          {% endif %}
+          {% if can('finance') %}
+            <a class="nav-link {% if request.endpoint == 'pages.finance' %}active{% endif %}" href="{{ url_for('pages.finance') }}">Financeiro</a>
+          {% endif %}
+          {% if can('users') %}
+            <a class="nav-link {% if request.endpoint == 'admin.users' %}active{% endif %}" href="{{ url_for('admin.users') }}">Usuarios</a>
+          {% endif %}
+        </nav>
+
+        <div class="sidebar-footer">
+          <div>
+            <p class="muted-label">Sessao</p>
+            <p class="sidebar-user">{{ current_user.name }}</p>
+            <p class="sidebar-role">{{ current_user.username }} - {{ current_user.role }}</p>
+          </div>
+          <form action="{{ url_for('auth.logout') }}" method="post">
+            <button class="button secondary full" type="submit">Sair</button>
+          </form>
+        </div>
+      </aside>
+
+      <main class="content">
+        <header class="page-header">
+          <div>
+            <p class="eyebrow">{{ app_title }}</p>
+            <h2>{{ title }}</h2>
+          </div>
+          <div class="header-note">
+            <p>Dados persistidos em banco SQLite.</p>
+            <p>Fluxos principais auditados por usuario.</p>
+          </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <section class="flash-stack">
+              {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+              {% endfor %}
+            </section>
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  {% else %}
+    <main class="auth-shell">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <section class="flash-stack compact">
+            {% for category, message in messages %}
+              <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+          </section>
+        {% endif %}
+        {% endwith %}
+      {% block auth_content %}{% endblock %}
+    </main>
+  {% endif %}
+
+  <script src="{{ url_for('static', filename='js/base.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

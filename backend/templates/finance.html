@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="stats-grid">
+    <article class="stat-card">
+      <p class="muted-label">Vendas recebidas</p>
+      <h3>{{ summary.cash_sales|money }}</h3>
+      <p>Sem considerar fiado.</p>
+    </article>
+    <article class="stat-card">
+      <p class="muted-label">Recebimentos</p>
+      <h3>{{ summary.receipts_total|money }}</h3>
+      <p>Quitacoes de debitos.</p>
+    </article>
+    <article class="stat-card">
+      <p class="muted-label">Saidas</p>
+      <h3>{{ summary.expenses_total|money }}</h3>
+      <p>Despesa operacional registrada.</p>
+    </article>
+    <article class="stat-card">
+      <p class="muted-label">Debitos abertos</p>
+      <h3>{{ summary.pending_debts|money }}</h3>
+      <p>Clientes pendentes de recebimento.</p>
+    </article>
+  </section>
+
+  <section class="panel-grid finance-layout">
+    <article class="card">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Saidas</p>
+          <h3>Nova despesa</h3>
+        </div>
+      </div>
+      <form class="form" method="post" action="{{ url_for('pages.add_expense') }}">
+        <label class="field">
+          <span>Descricao</span>
+          <input type="text" name="description" required>
+        </label>
+        <label class="field">
+          <span>Categoria</span>
+          <input type="text" name="category">
+        </label>
+        <label class="field">
+          <span>Valor</span>
+          <input type="text" name="amount" placeholder="50,00" required>
+        </label>
+        <label class="field">
+          <span>Data</span>
+          <input type="date" name="expense_date" value="{{ today }}">
+        </label>
+        <button class="button primary" type="submit">Registrar saida</button>
+      </form>
+    </article>
+
+    <article class="card">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Debitos</p>
+          <h3>Novo debito manual</h3>
+        </div>
+      </div>
+      <form class="form" method="post" action="{{ url_for('pages.add_debt') }}">
+        <label class="field">
+          <span>Cliente</span>
+          <select name="customer_id">
+            <option value="">Sem cliente vinculado</option>
+            {% for customer in customers %}
+              <option value="{{ customer.id }}">{{ customer.name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label class="field">
+          <span>Descricao</span>
+          <input type="text" name="description" required>
+        </label>
+        <label class="field">
+          <span>Valor</span>
+          <input type="text" name="amount" required>
+        </label>
+        <label class="field">
+          <span>Data</span>
+          <input type="date" name="debt_date" value="{{ today }}">
+        </label>
+        <button class="button primary" type="submit">Criar debito</button>
+      </form>
+    </article>
+  </section>
+
+  <section class="panel-grid finance-layout">
+    <article class="card">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Pendencias</p>
+          <h3>Debitos abertos</h3>
+        </div>
+      </div>
+      <div class="stack-list">
+        {% for debt in debts if not debt.paid %}
+          <article class="stack-item">
+            <div>
+              <h4>{{ debt.customer_name or "Sem cliente" }}</h4>
+              <p>{{ debt.description }}</p>
+              <p>{{ debt.debt_date|datetime_br }} - {{ debt.amount_cents|money }}</p>
+            </div>
+            <div class="stack-actions">
+              <form class="inline-form" method="post" action="{{ url_for('pages.receive_debt', debt_id=debt.id) }}">
+                <input type="date" name="receipt_date" value="{{ today }}">
+                <select name="payment_method">
+                  <option value="cash">Dinheiro</option>
+                  <option value="pix">PIX</option>
+                  <option value="card">Cartao</option>
+                </select>
+                <button class="button primary" type="submit">Receber</button>
+              </form>
+              <form method="post" action="{{ url_for('pages.delete_debt', debt_id=debt.id) }}" data-confirm="Excluir este debito?">
+                <button class="button danger" type="submit">Excluir</button>
+              </form>
+            </div>
+          </article>
+        {% else %}
+          <p class="empty-state">Nenhum debito pendente.</p>
+        {% endfor %}
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Historico</p>
+          <h3>Recebimentos e saidas recentes</h3>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tipo</th>
+              <th>Descricao</th>
+              <th>Data</th>
+              <th>Valor</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for receipt in receipts %}
+              <tr>
+                <td>Recebimento</td>
+                <td>{{ receipt.customer_name or "Sem cliente" }} - {{ receipt.description }}</td>
+                <td>{{ receipt.receipt_date|datetime_br }}</td>
+                <td>{{ receipt.amount_cents|money }}</td>
+              </tr>
+            {% endfor %}
+            {% for expense in expenses %}
+              <tr>
+                <td>Saida</td>
+                <td>{{ expense.category or "Sem categoria" }} - {{ expense.description }}</td>
+                <td>{{ expense.expense_date|datetime_br }}</td>
+                <td>{{ expense.amount_cents|money }}</td>
+              </tr>
+            {% endfor %}
+            {% if not receipts and not expenses %}
+              <tr>
+                <td colspan="4" class="empty-state">Nenhum movimento financeiro registrado.</td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </section>
+{% endblock %}

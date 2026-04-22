@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block auth_content %}
+  <section class="login-card">
+    <div class="login-copy">
+      <p class="eyebrow">RELAXE</p>
+      <h1>PDV modular com banco e auditoria</h1>
+      <p>Esta versao tira o risco do dado salvo so no navegador, adiciona custo por produto, lucro por venda e historico formal de estoque.</p>
+    </div>
+
+    <form class="form card" method="post">
+      <h3>Entrar</h3>
+      <label class="field">
+        <span>Usuario</span>
+        <input type="text" name="username" placeholder="admin" required autofocus>
+      </label>
+      <label class="field">
+        <span>Senha</span>
+        <input type="password" name="password" placeholder="senha" required>
+      </label>
+      <button class="button primary full" type="submit">Acessar sistema</button>
+      <div class="card subtle">
+        <p class="muted-label">Acessos iniciais</p>
+        <p><strong>admin</strong> / admin123</p>
+        <p><strong>gerente</strong> / gerente123</p>
+        <p><strong>vendedor</strong> / vendedor123</p>
+      </div>
+    </form>
+  </section>
+{% endblock %}

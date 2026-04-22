@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="panel-grid products-layout">
+    <article class="card">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Cadastro</p>
+          <h3>{% if edit_customer %}Editar cliente{% else %}Novo cliente{% endif %}</h3>
+        </div>
+      </div>
+      <form class="form grid-2" method="post">
+        <input type="hidden" name="customer_id" value="{{ edit_customer.id if edit_customer else '' }}">
+        <label class="field field-full">
+          <span>Nome</span>
+          <input type="text" name="name" value="{{ edit_customer.name if edit_customer else '' }}" required>
+        </label>
+        <label class="field">
+          <span>Telefone</span>
+          <input type="text" name="phone" value="{{ edit_customer.phone if edit_customer else '' }}">
+        </label>
+        <label class="field">
+          <span>E-mail</span>
+          <input type="email" name="email" value="{{ edit_customer.email if edit_customer else '' }}">
+        </label>
+        <label class="field field-full">
+          <span>Observacoes</span>
+          <textarea name="notes" rows="4">{{ edit_customer.notes if edit_customer else '' }}</textarea>
+        </label>
+        <div class="form-actions field-full">
+          <button class="button primary" type="submit">Salvar cliente</button>
+          {% if edit_customer %}
+            <a class="button secondary" href="{{ url_for('pages.customers') }}">Cancelar</a>
+          {% endif %}
+        </div>
+      </form>
+    </article>
+
+    <article class="card">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Relacionamento</p>
+          <h3>{{ customers|length }} clientes</h3>
+        </div>
+      </div>
+      <div class="table-wrap tall">
+        <table>
+          <thead>
+            <tr>
+              <th>Cliente</th>
+              <th>Contato</th>
+              <th>Compras</th>
+              <th>Receita</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for customer in customers %}
+              <tr>
+                <td>{{ customer.name }}</td>
+                <td>{{ customer.phone or customer.email or "-" }}</td>
+                <td>{{ customer.sales_count }}</td>
+                <td>{{ customer.revenue_cents|money }}</td>
+                <td class="table-actions">
+                  <a class="table-link" href="{{ url_for('pages.customers', edit=customer.id) }}">Editar</a>
+                  <form method="post" data-confirm="Remover este cliente?">
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="customer_id" value="{{ customer.id }}">
+                    <button class="table-button danger" type="submit">Excluir</button>
+                  </form>
+                </td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="5" class="empty-state">Nenhum cliente cadastrado.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </section>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="card error-state">
+    <p class="eyebrow">Erro</p>
+    <h3>{{ title }}</h3>
+    <p>{{ message }}</p>
+    <a class="button primary" href="{{ url_for('pages.dashboard') }}">Voltar ao painel</a>
+  </section>
+{% endblock %}

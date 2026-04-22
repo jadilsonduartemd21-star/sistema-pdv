@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="panel-grid products-layout">
+    <article class="card">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Auditoria</p>
+          <h3>Nova movimentacao</h3>
+        </div>
+      </div>
+      <form class="form" method="post">
+        <label class="field">
+          <span>Produto</span>
+          <select name="product_id" required>
+            {% for product in products %}
+              <option value="{{ product.id }}">{{ product.sku }} - {{ product.name }} {{ product.size }} - saldo {{ product.stock_quantity }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label class="field">
+          <span>Tipo</span>
+          <select name="movement_type">
+            <option value="entry">Entrada</option>
+            <option value="exit">Saida</option>
+            <option value="adjust">Ajuste</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Quantidade ou saldo final no ajuste</span>
+          <input type="number" name="quantity" min="0" value="0" required>
+        </label>
+        <label class="field">
+          <span>Motivo</span>
+          <input type="text" name="reason" placeholder="Compra de reposicao, avaria, conferencia...">
+        </label>
+        <label class="field">
+          <span>Data</span>
+          <input type="date" name="movement_date" value="{{ today }}">
+        </label>
+        <button class="button primary" type="submit">Registrar movimentacao</button>
+      </form>
+    </article>
+
+    <article class="card">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Historico</p>
+          <h3>Ultimas 60 movimentacoes</h3>
+        </div>
+      </div>
+      <div class="table-wrap tall">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Produto</th>
+              <th>Tipo</th>
+              <th>Delta</th>
+              <th>Antes</th>
+              <th>Depois</th>
+              <th>Motivo</th>
+              <th>Usuario</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for move in movements %}
+              <tr>
+                <td>{{ move.movement_date|datetime_br }}</td>
+                <td>{{ move.sku }} - {{ move.product_name }} {{ move.size }}</td>
+                <td>{{ move.movement_type }}</td>
+                <td>{{ move.quantity_delta }}</td>
+                <td>{{ move.previous_stock }}</td>
+                <td>{{ move.new_stock }}</td>
+                <td>{{ move.reason }}</td>
+                <td>{{ move.user_name or "-" }}</td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="8" class="empty-state">Nenhuma movimentacao registrada.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </section>
+{% endblock %}

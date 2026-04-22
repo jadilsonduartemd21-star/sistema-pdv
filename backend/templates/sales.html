@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="sales-layout">
+    <article class="card">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Venda</p>
+          <h3>Montar carrinho</h3>
+        </div>
+      </div>
+      <div class="field">
+        <span>Buscar produto</span>
+        <input type="text" id="sales-search" placeholder="Nome, SKU, colecao ou cor">
+      </div>
+      <div class="product-grid" id="sales-product-grid">
+        {% for product in products %}
+          <article class="product-card" data-sales-product data-search="{{ (product.name ~ ' ' ~ product.sku ~ ' ' ~ product.collection_name ~ ' ' ~ product.color ~ ' ' ~ product.size)|lower }}">
+            <div>
+              <p class="muted-label">{{ product.collection_name or "Sem colecao" }}</p>
+              <h4>{{ product.name }}</h4>
+              <p>{{ product.size }} - {{ product.color }}</p>
+            </div>
+            <div class="product-meta">
+              <strong>{{ product.price_cents|money }}</strong>
+              <span>Estoque {{ product.stock_quantity }}</span>
+            </div>
+            <button
+              class="button primary full"
+              type="button"
+              data-add-product
+              {% if product.stock_quantity <= 0 %}disabled{% endif %}
+              data-product-id="{{ product.id }}"
+              data-product-name="{{ product.name }}"
+              data-product-sku="{{ product.sku }}"
+              data-product-size="{{ product.size }}"
+              data-product-collection="{{ product.collection_name }}"
+              data-product-color="{{ product.color }}"
+              data-product-price="{{ product.price_cents }}"
+              data-product-cost="{{ product.cost_cents }}"
+              data-product-stock="{{ product.stock_quantity }}"
+            >
+              {% if product.stock_quantity > 0 %}Adicionar{% else %}Sem estoque{% endif %}
+            </button>
+          </article>
+        {% endfor %}
+      </div>
+    </article>
+
+    <aside class="card cart-panel">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Carrinho</p>
+          <h3>Concluir venda</h3>
+        </div>
+      </div>
+      <form class="form" method="post" id="sales-form">
+        <input type="hidden" name="cart_json" id="cart-json" value="[]">
+        <label class="field">
+          <span>Data da venda</span>
+          <input type="date" name="sale_date" value="{{ today }}">
+        </label>
+        <label class="field">
+          <span>Cliente</span>
+          <select name="customer_id">
+            <option value="">Venda sem cliente</option>
+            {% for customer in customers %}
+              <option value="{{ customer.id }}">{{ customer.name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label class="field">
+          <span>Pagamento</span>
+          <select name="payment_method">
+            <option value="cash">Dinheiro</option>
+            <option value="pix">PIX</option>
+            <option value="card">Cartao</option>
+            <option value="fiado">Fiado</option>
+          </select>
+        </label>
+
+        <div class="cart-items" id="cart-items">
+          <p class="empty-state">Adicione produtos para montar a venda.</p>
+        </div>
+
+        <div class="card subtle">
+          <p class="muted-label">Resumo</p>
+          <div class="line-between"><span>Faturamento</span><strong id="cart-total">R$ 0,00</strong></div>
+          <div class="line-between"><span>Custo</span><strong id="cart-cost">R$ 0,00</strong></div>
+          <div class="line-between"><span>Lucro bruto</span><strong id="cart-profit">R$ 0,00</strong></div>
+        </div>
+
+        <button class="button primary full" type="submit">Registrar venda</button>
+      </form>
+    </aside>
+  </section>
+
+  <section class="card">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Historico</p>
+        <h3>Ultimas vendas</h3>
+      </div>
+    </div>
+    <div class="sales-feed">
+      {% for sale in recent_sales %}
+        <article class="sale-item detailed">
+          <div>
+            <h4>{{ sale.code }}</h4>
+            <p>{{ sale.customer_name or "Sem cliente" }} - {{ sale.sale_date|datetime_br }} - {{ sale.seller_name or "-" }}</p>
+            <div class="chips">
+              {% for item in sale["items"] %}
+                <span class="chip">{{ item.product_name }} {{ item.size }} - {{ item.quantity }}x</span>
+              {% endfor %}
+            </div>
+          </div>
+          <div class="sale-numbers">
+            <strong>{{ sale.total_cents|money }}</strong>
+            <span>Lucro {{ sale.profit_cents|money }}</span>
+          </div>
+        </article>
+      {% else %}
+        <p class="empty-state">Nenhuma venda registrada.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <script id="sales-products-data" type="application/json">{{ products_json|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/sales.js') }}" defer></script>
+{% endblock %}

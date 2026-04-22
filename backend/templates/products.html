@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="panel-grid products-layout">
+    <article class="card">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Cadastro</p>
+          <h3>{% if edit_product %}Editar produto{% else %}Novo produto{% endif %}</h3>
+        </div>
+      </div>
+
+      {% if can_manage %}
+        <form class="form grid-2" method="post">
+          <input type="hidden" name="product_id" value="{{ edit_product.id if edit_product else '' }}">
+          <label class="field">
+            <span>SKU</span>
+            <input type="text" name="sku" value="{{ edit_product.sku if edit_product else '' }}" required>
+          </label>
+          <label class="field">
+            <span>Tamanho</span>
+            <input type="text" name="size" value="{{ edit_product.size if edit_product else '' }}">
+          </label>
+          <label class="field field-full">
+            <span>Nome</span>
+            <input type="text" name="name" value="{{ edit_product.name if edit_product else '' }}" required>
+          </label>
+          <label class="field">
+            <span>Colecao</span>
+            <input type="text" name="collection_name" value="{{ edit_product.collection_name if edit_product else '' }}">
+          </label>
+          <label class="field">
+            <span>Cor</span>
+            <input type="text" name="color" value="{{ edit_product.color if edit_product else '' }}">
+          </label>
+          <label class="field">
+            <span>Preco de venda</span>
+            <input type="text" name="price" value="{{ ((edit_product.price_cents / 100)|string).replace('.', ',') if edit_product else '' }}" placeholder="110,00">
+          </label>
+          <label class="field">
+            <span>Custo</span>
+            <input type="text" name="cost" value="{{ ((edit_product.cost_cents / 100)|string).replace('.', ',') if edit_product else '' }}" placeholder="55,00">
+          </label>
+          {% if not edit_product %}
+            <label class="field">
+              <span>Estoque inicial</span>
+              <input type="number" min="0" name="initial_stock" value="0">
+            </label>
+          {% endif %}
+          <div class="form-actions field-full">
+            <button class="button primary" type="submit">{% if edit_product %}Salvar alteracoes{% else %}Criar produto{% endif %}</button>
+            {% if edit_product %}
+              <a class="button secondary" href="{{ url_for('pages.products') }}">Cancelar edicao</a>
+            {% endif %}
+          </div>
+        </form>
+      {% else %}
+        <div class="card subtle">
+          <p>Seu perfil tem acesso somente de leitura ao catalogo. Produtos podem ser editados por gerente ou admin.</p>
+        </div>
+      {% endif %}
+    </article>
+
+    <article class="card">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Catalogo</p>
+          <h3>{{ products|length }} produtos ativos</h3>
+        </div>
+      </div>
+      <div class="table-wrap tall">
+        <table>
+          <thead>
+            <tr>
+              <th>Produto</th>
+              <th>SKU</th>
+              <th>Colecao</th>
+              <th>Preco</th>
+              <th>Custo</th>
+              <th>Saldo</th>
+              {% if can_manage %}<th></th>{% endif %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for product in products %}
+              <tr>
+                <td>{{ product.name }} {{ product.size }}</td>
+                <td>{{ product.sku }}</td>
+                <td>{{ product.collection_name }}</td>
+                <td>{{ product.price_cents|money }}</td>
+                <td>{{ product.cost_cents|money }}</td>
+                <td>{{ product.stock_quantity }}</td>
+                {% if can_manage %}
+                  <td><a class="table-link" href="{{ url_for('pages.products', edit=product.id) }}">Editar</a></td>
+                {% endif %}
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="{{ 7 if can_manage else 6 }}" class="empty-state">Nenhum produto cadastrado.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </section>
+{% endblock %}
